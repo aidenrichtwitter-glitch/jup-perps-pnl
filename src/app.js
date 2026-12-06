@@ -19,6 +19,8 @@ const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
 const dt = new Intl.DateTimeFormat(undefined, { year: "numeric", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
 const dshort = new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric" });
 const fmtTime = (t) => dt.format(new Date(t * 1000));
+const dtc = new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+const fmtTimeC = (t) => { const d = new Date(t * 1000); return d.getFullYear() === new Date().getFullYear() ? dtc.format(d) : dt.format(d); };
 const short = (a) => `${a.slice(0, 4)}…${a.slice(-4)}`;
 const solscanTx = (s) => `https://solscan.io/tx/${s}`;
 const solscanAcct = (a) => `https://solscan.io/account/${a}`;
@@ -165,8 +167,8 @@ function render() {
   </tbody></table></div>` : `<p class="mute">No Jupiter perps fills in this range.</p>`}`;
 
   if (positions.length) {
-    h += `<h2>Open positions</h2><div class="tablewrap"><table><thead><tr>${multi ? "<th>Wallet</th>" : ""}<th class="l">Market</th><th>Size</th><th>Collateral</th><th>Lev</th><th>Entry</th><th>Mark</th><th>Liq price</th><th>Unrealized</th></tr></thead><tbody>
-    ${positions.map((p) => `<tr>${multi ? `<td class="mono">${short(p.owner)}</td>` : ""}<td class="l"><a href="${solscanAcct(p.positionKey)}" target="_blank" rel="noopener">${esc(p.market)} ${esc(p.side)}</a></td><td>${fmtUsd(p.sizeUsd)}</td><td>${fmtUsd(p.collateralUsd)}</td><td>${p.leverage.toFixed(1)}x</td><td>${price(p.entryPrice)}</td><td>${price(p.markPrice)}</td><td>${price(p.liquidationPrice)}</td><td>${signed(p.pnlAfterFeesUsd)}</td></tr>`).join("")}
+    h += `<h2>Open positions</h2><div class="tablewrap"><table><thead><tr>${multi ? "<th>Wallet</th>" : ""}<th class="l">Market</th><th>Unrealized</th><th>Size</th><th>Collateral</th><th>Lev</th><th>Entry</th><th>Mark</th><th>Liq price</th></tr></thead><tbody>
+    ${positions.map((p) => `<tr>${multi ? `<td class="mono">${short(p.owner)}</td>` : ""}<td class="l"><a href="${solscanAcct(p.positionKey)}" target="_blank" rel="noopener">${esc(p.market)} ${esc(p.side)}</a></td><td>${signed(p.pnlAfterFeesUsd)}</td><td>${fmtUsd(p.sizeUsd)}</td><td>${fmtUsd(p.collateralUsd)}</td><td>${p.leverage.toFixed(1)}x</td><td>${price(p.entryPrice)}</td><td>${price(p.markPrice)}</td><td>${price(p.liquidationPrice)}</td></tr>`).join("")}
     </tbody></table></div>`;
   }
 
@@ -180,8 +182,8 @@ function render() {
     <span id="verifyOut" class="mute"></span>
   </div>`;
   if (trips.length) {
-    h += `<div class="tablewrap"><table><thead><tr><th class="l">Closed</th>${multi ? "<th>Wallet</th>" : ""}<th class="l">Market</th><th class="hide-sm">Hold</th><th>Max size</th><th class="hide-sm">Entry → exit</th><th>Fees</th><th>Net</th><th class="l">Tx</th></tr></thead><tbody>
-    ${trips.slice(0, SHOW).map((t) => `<tr><td class="l">${fmtTime(t.closeTime)}</td>${multi ? `<td class="mono">${short(t.owner)}</td>` : ""}<td class="l">${esc(t.market)} ${esc(t.side)} ${t.liquidated ? '<span class="pill liq">liquidated</span>' : ""}</td><td class="hide-sm">${hold(t.closeTime - t.openTime)}</td><td>${fmtUsd(t.maxSize, true)}</td><td class="hide-sm">${price(t.avgEntry)} → ${price(t.avgExit)}</td><td>${fmtUsd(t.fees)}</td><td>${signed(t.net)}</td><td class="l"><a href="${solscanTx(t.openSig)}" target="_blank" rel="noopener">open</a> · <a href="${solscanTx(t.closeSig)}" target="_blank" rel="noopener">close</a></td></tr>`).join("")}
+    h += `<div class="tablewrap"><table><thead><tr><th class="l">Closed</th><th class="l">Market</th><th>Net</th><th>Fees</th><th>Max size</th>${multi ? "<th>Wallet</th>" : ""}<th class="hide-sm">Hold</th><th class="hide-sm">Entry → exit</th><th class="l">Tx</th></tr></thead><tbody>
+    ${trips.slice(0, SHOW).map((t) => `<tr><td class="l">${fmtTimeC(t.closeTime)}</td><td class="l">${esc(t.market)} ${esc(t.side)} ${t.liquidated ? '<span class="pill liq">liq</span>' : ""}</td><td>${signed(t.net)}</td><td>${fmtUsd(t.fees)}</td><td>${fmtUsd(t.maxSize, true)}</td>${multi ? `<td class="mono">${short(t.owner)}</td>` : ""}<td class="hide-sm">${hold(t.closeTime - t.openTime)}</td><td class="hide-sm">${price(t.avgEntry)} → ${price(t.avgExit)}</td><td class="l"><a href="${solscanTx(t.openSig)}" target="_blank" rel="noopener">open</a> · <a href="${solscanTx(t.closeSig)}" target="_blank" rel="noopener">close</a></td></tr>`).join("")}
     </tbody></table></div>${trips.length > SHOW ? `<p class="mute">Showing the latest ${SHOW}. Download the CSV for all ${trips.length}.</p>` : ""}`;
   } else h += `<p class="mute">No closed trades in this range.</p>`;
 
