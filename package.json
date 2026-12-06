@@ -1,0 +1,8 @@
+{
+  "name": "jup-perps-pnl",
+  "private": true,
+  "type": "module",
+  "description": "Unofficial Jupiter Perpetuals PnL checker. Static site, no build step.",
+  "scripts": { "test": "node --test test/*.test.mjs" },
+  "license": "MIT"
+}

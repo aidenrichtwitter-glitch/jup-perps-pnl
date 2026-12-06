@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jupiter Perps PnL Checker (unofficial)</title>
+<meta name="description" content="Paste any Solana wallet and see realized Jupiter Perpetuals PnL for 24h, 7d, 30d, 90d, all-time or a custom range. Read-only, no wallet connection.">
+<meta name="theme-color" content="#0b0f17">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📈</text></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Jupiter Perps PnL <span class="tag">unofficial</span></h1>
+  <p class="sub">Paste one or more Solana wallets. See realized PnL by time range, open positions and every trade.</p>
+</header>
+
+<main>
+<form id="form" autocomplete="off">
+  <label for="addrs" class="lbl">Wallet address(es)</label>
+  <textarea id="addrs" rows="2" spellcheck="false" placeholder="Paste Solana addresses, separated by spaces, commas or new lines"></textarea>
+  <div class="ranges" role="group" aria-label="Time range">
+    <button type="button" data-r="24h">24h</button>
+    <button type="button" data-r="7d">7d</button>
+    <button type="button" data-r="30d" class="on">30d</button>
+    <button type="button" data-r="90d">90d</button>
+    <button type="button" data-r="all">All</button>
+    <button type="button" data-r="custom">Custom</button>
+  </div>
+  <div id="customRow" class="custom" hidden>
+    <label>From <input type="date" id="from"></label>
+    <label>To <input type="date" id="to"></label>
+  </div>
+  <div class="actions">
+    <button type="submit" id="go" class="primary">Check PnL</button>
+    <button type="button" id="share" class="ghost" hidden>Copy share link</button>
+    <button type="button" id="settingsBtn" class="ghost" aria-expanded="false">Settings</button>
+  </div>
+  <section id="settings" class="settings" hidden>
+    <div class="row">
+      <span class="lbl">Data source</span>
+      <label><input type="radio" name="src" value="api" checked> Jupiter perps API (fast, full history)</label>
+      <label><input type="radio" name="src" value="chain"> On-chain only (decode Solana transactions yourself; slower, needs your own RPC for history older than a few days)</label>
+    </div>
+    <div class="row">
+      <label class="lbl" for="rpc">Your Solana RPC URL (optional)</label>
+      <input id="rpc" type="url" placeholder="https://mainnet.helius-rpc.com/?api-key=..." spellcheck="false">
+      <p class="hint">Stored only in this browser (localStorage). Never sent anywhere except that RPC. Without one, on-chain features use a free public RPC that only keeps about the last few days. A free Helius / QuickNode / Alchemy key works.</p>
+    </div>
+    <div class="row">
+      <button type="button" id="clearCache" class="ghost small">Clear cached data</button>
+    </div>
+  </section>
+</form>
+
+<div id="status" class="status" role="status" aria-live="polite"></div>
+<div id="results"></div>
+</main>
+
+<footer>
+  <p><strong>Unofficial.</strong> Not affiliated with or endorsed by Jupiter. Numbers come from Jupiter's public perps API and/or decoded Solana transactions and may be incomplete or inaccurate. Not financial or tax advice.</p>
+  <p><strong>Read-only.</strong> This page never asks you to connect a wallet, sign anything, or share keys or seed phrases. If anything claiming to be this site asks for that, it is a scam.</p>
+  <p>Built by <a href="https://opengrid.us" target="_blank" rel="noopener">OpenGrid</a> · <a href="https://github.com/aidenrichtwitter-glitch/jup-perps-pnl" target="_blank" rel="noopener">Source</a> · <a href="#how" id="howLink">How it's calculated</a></p>
+  <details id="how">
+    <summary>How it's calculated</summary>
+    <p><b>Realized PnL</b> for a range = gross PnL of every close / partial close / liquidation in that range − every fee charged in that range (open, close, price impact, borrow, liquidation). Over a fully closed position this equals collateral returned minus collateral deposited.</p>
+    <p><b>Closed trades</b> group fills on the same position account from first open until size returns to zero. Win rate counts closed trades whose net (after all fees) is above zero, placed in the range by close time. Opening fees of a position closed in the range but opened earlier are counted in the earlier range in the headline number, but inside the trade's net.</p>
+    <p><b>Open positions</b> and unrealized PnL come from Jupiter's API (mark price, after estimated close and borrow fees).</p>
+    <p><b>Verify on-chain</b> re-reads each trade's Solana transaction and decodes Jupiter Perpetuals program events (program PERPHjGBqRHArX4DySjwM6UJHiR3sWAatqfdBS2qQJu) to check size, PnL and fees match.</p>
+    <p>Times are shown in your browser's time zone.</p>
+  </details>
+</footer>
+<script type="module" src="src/app.js"></script>
+</body>
+</html>
