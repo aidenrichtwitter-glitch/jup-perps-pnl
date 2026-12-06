@@ -146,7 +146,7 @@ function render() {
   // all ranges quick table
   const quick = ["24h", "7d", "30d", "90d", "all"].map((r) => { const b = rangeBounds(r); const s = computeStats(all, b.from, b.to); return { r, s }; });
   h += `<h2>Every range</h2><div class="tablewrap"><table><thead><tr><th>Range</th><th>Realized</th><th class="hide-sm">Gross</th><th>Fees</th><th>Trades</th><th>Win rate</th><th class="hide-sm">Liqs</th><th class="hide-sm">Volume</th></tr></thead><tbody>
-  ${quick.map(({ r, s }) => `<tr><td><a href="#" data-jump="${r}">${r === "all" ? "All time" : r}</a></td><td>${signed(s.total.realized)}</td><td class="hide-sm">${signed(s.total.grossPnl)}</td><td>${fmtUsd(s.total.fees)}</td><td>${s.tripCount}</td><td>${pct(s.winRate)}</td><td class="hide-sm">${s.total.liquidations}</td><td class="hide-sm">${fmtUsd(s.total.volume, true)}</td></tr>`).join("")}
+  ${quick.map(({ r, s }) => notScanned(r) ? `<tr><td><a href="#" data-jump="${r}">${r === "all" ? "All time" : r}</a></td><td colspan="7" class="l mute">not scanned on-chain yet – tap to scan</td></tr>` : `<tr><td><a href="#" data-jump="${r}">${r === "all" ? "All time" : r}</a></td><td>${signed(s.total.realized)}</td><td class="hide-sm">${signed(s.total.grossPnl)}</td><td>${fmtUsd(s.total.fees)}</td><td>${s.tripCount}</td><td>${pct(s.winRate)}</td><td class="hide-sm">${s.total.liquidations}</td><td class="hide-sm">${fmtUsd(s.total.volume, true)}</td></tr>`).join("")}
   </tbody></table></div>`;
 
   if (multi) {
@@ -193,7 +193,15 @@ function render() {
   $("#csvFills").onclick = () => download(`jup-perps-fills-${state.range}.csv`, fillsCsv(all.filter((f) => (from == null || f.time >= from) && (to == null || f.time < to))));
   const vb = $("#verify");
   if (vb) vb.onclick = () => verifyRange(all.filter((f) => (from == null || f.time >= from) && (to == null || f.time < to)));
-  document.querySelectorAll("[data-jump]").forEach((a) => (a.onclick = (e) => { e.preventDefault(); setRange(a.dataset.jump); writeUrl(); render(); }));
+  document.querySelectorAll("[data-jump]").forEach((a) => (a.onclick = (e) => { e.preventDefault(); setRange(a.dataset.jump); if (notScanned(a.dataset.jump)) load(); else { writeUrl(); render(); } }));
+}
+
+// In on-chain mode only the scanned window is loaded; wider ranges would be wrong.
+function notScanned(r) {
+  if (state.src !== "chain") return false;
+  const scanned = state.wallets.map((w) => state.data.get(w)?.chainFrom);
+  const b = rangeBounds(r);
+  return scanned.some((f) => f != null && (b.from == null || b.from < f - 60));
 }
 
 function hold(s) {
@@ -228,7 +236,7 @@ function download(name, text) {
 document.querySelectorAll(".ranges button").forEach((b) => (b.onclick = () => {
   setRange(b.dataset.r);
   if (state.data.size && state.wallets.length) {
-    if (state.src === "chain") load(); else { writeUrl(); render(); }
+    if (state.src === "chain" && (b.dataset.r === "custom" || notScanned(b.dataset.r))) load(); else { writeUrl(); render(); }
   }
 }));
 ["#from", "#to"].forEach((s) => $(s).addEventListener("change", () => { if (state.data.size) { if (state.src === "chain") load(); else { writeUrl(); render(); } } }));
