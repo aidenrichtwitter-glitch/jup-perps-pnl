@@ -156,7 +156,8 @@ function render() {
     </tbody></table></div>`;
   }
 
-  h += `<h2>Cumulative realized PnL</h2><div class="chart">${cumulativeChart(stats.series, { fmtTime: (x) => dshort.format(new Date(x * 1000)), fmtUsd })}</div>`;
+  const cw = Math.min(1080, document.querySelector("main").clientWidth) - 18;
+  h += `<h2>Cumulative realized PnL</h2><div class="chart">${cumulativeChart(stats.series, { fmtTime: (x) => dshort.format(new Date(x * 1000)), fmtUsd, width: cw })}</div>`;
 
   const mk = Object.entries(stats.byMarket).sort((a, b) => b[1].volume - a[1].volume);
   h += `<h2>By market</h2>${mk.length ? `<div class="tablewrap"><table><thead><tr><th>Market</th><th>Realized</th><th class="hide-sm">Gross</th><th>Fees</th><th class="hide-sm">Borrow</th><th>Fills</th><th>Liqs</th><th class="hide-sm">Volume</th></tr></thead><tbody>
@@ -238,4 +239,6 @@ $("#rpc").value = rpcUrl();
 $("#rpc").addEventListener("change", () => { const v = $("#rpc").value.trim(); if (v && !/^https:\/\//.test(v)) { alert("RPC URL must start with https://"); return; } v ? localStorage.setItem(LS_RPC, v) : localStorage.removeItem(LS_RPC); });
 $("#clearCache").onclick = async () => { await clearAll(); state.data.clear(); $("#clearCache").textContent = "Cleared"; };
 $("#howLink").onclick = (e) => { e.preventDefault(); $("#how").open = true; $("#how").scrollIntoView({ behavior: "smooth" }); };
+let rz; let lastW = innerWidth;
+addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { if (Math.abs(innerWidth - lastW) > 40 && state.data.size) { lastW = innerWidth; render(); } }, 250); });
 if (readUrl()) load();

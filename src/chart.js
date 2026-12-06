@@ -1,6 +1,6 @@
 // Tiny dependency-free SVG line chart for cumulative PnL.
-export function cumulativeChart(series, { fmtTime, fmtUsd } = {}) {
-  const W = 1000, H = 220, P = { l: 56, r: 12, t: 12, b: 26 };
+export function cumulativeChart(series, { fmtTime, fmtUsd, width = 1000 } = {}) {
+  const W = Math.max(280, Math.round(width)), H = 220, P = { l: 56, r: 12, t: 12, b: 26 };
   if (!series.length) return `<svg viewBox="0 0 ${W} ${H}"><text x="${W / 2}" y="${H / 2}" fill="#8da0b8" text-anchor="middle" font-size="16">No fills in this range</text></svg>`;
   const pts = [{ t: series[0].t, v: 0 }, ...series];
   const t0 = pts[0].t, t1 = Math.max(pts[pts.length - 1].t, t0 + 1);
@@ -17,6 +17,6 @@ export function cumulativeChart(series, { fmtTime, fmtUsd } = {}) {
   const yt = ticks.map((v) => `<line x1="${P.l}" x2="${W - P.r}" y1="${y(v)}" y2="${y(v)}" stroke="#223047" ${v === 0 ? "" : 'stroke-dasharray="4 4"'}/><text x="${P.l - 6}" y="${y(v) + 4}" fill="#8da0b8" font-size="12" text-anchor="end">${fmtUsd ? fmtUsd(v, true) : v.toFixed(0)}</text>`).join("");
   const xt = [t0, (t0 + t1) / 2, t1].map((t, i) => `<text x="${x(t)}" y="${H - 6}" fill="#8da0b8" font-size="12" text-anchor="${["start", "middle", "end"][i]}">${fmtTime ? fmtTime(t) : t}</text>`).join("");
   const area = `${d}V${y(0)}H${x(pts[0].t)}Z`;
-  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Cumulative realized PnL">
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Cumulative realized PnL">
 ${yt}${xt}<path d="${area}" fill="${col}" opacity=".12"/><path d="${d}" fill="none" stroke="${col}" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`;
 }
