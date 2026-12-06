@@ -58,3 +58,17 @@ test("failed transactions are ignored", () => {
   t.meta.err = { InstructionError: [0, "Custom"] };
   assert.equal(decodeTransactionEvents(t).length, 0);
 });
+
+test("legacy (2024 - Apr 2025) shorter event layouts decode and match the API", () => {
+  const ltx = JSON.parse(fs.readFileSync(new URL("./fixtures/txs_legacy.json", import.meta.url)));
+  const lexp = JSON.parse(fs.readFileSync(new URL("./fixtures/api_expected_legacy.json", import.meta.url)));
+  assert.equal(lexp.length, 3);
+  for (const e of lexp) {
+    const [f] = eventsToFills(ltx[e.txHash], e.owner);
+    assert.ok(f, e.txHash);
+    assert.equal(f.action, e.action);
+    assert.equal(f.side, e.side);
+    for (const [a, b] of [[f.sizeUsd, e.size], [f.price, e.price], [f.collateralUsdDelta, e.collateralUsdDelta], [f.pnl, e.pnl || 0], [f.fee, e.fee]])
+      assert.ok(Math.abs(a - Number(b)) <= 0.006, `${a} vs ${b}`);
+  }
+});

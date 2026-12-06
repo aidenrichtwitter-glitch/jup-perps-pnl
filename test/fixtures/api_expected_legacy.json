@@ -1,0 +1,50 @@
+[
+ {
+  "txHash": "GkUvsJZpj5AtpWN51tkK3avGG3ioXS7raZPMmUP6WUTHnphLa9azYbcdotDjpeY8U3gfUMUksycYc9rkRdmuGvC",
+  "action": "Increase",
+  "orderType": "Market",
+  "side": "long",
+  "positionName": "SOL-PERP",
+  "size": "215.45",
+  "price": "105.92",
+  "collateralUsdDelta": "-42.37",
+  "pnl": null,
+  "fee": "0.13",
+  "borrowFee": "0.00",
+  "liquidationFee": "0.00",
+  "positionPubkey": "86f8XRpQCVFXZ6AtbjFpVeH2tnSodmaJHph9qxprgKC5",
+  "owner": "t8aJfQaBoLUvFREb8vPkwRZstJz8iHDDo35SuQ9qMFW"
+ },
+ {
+  "txHash": "3NxoJt51RYAa7dUYZCsRziMUSL2voGNjruyT2T3SbrRfMV8Vod1S1G54XjtrTFoz2Vk5UXNdL5trs6Bvwq3C1PXo",
+  "action": "Decrease",
+  "orderType": "Market",
+  "side": "short",
+  "positionName": "BTC-PERP",
+  "size": "3158.68",
+  "price": "66862.36",
+  "collateralUsdDelta": "129.30",
+  "pnl": "36.37",
+  "fee": "2.75",
+  "borrowFee": "0.00",
+  "liquidationFee": "0.00",
+  "positionPubkey": "6z7X8pDZMsSiisXL6CrR7ZNzTAeK1eWgh2aAsP3DVtNe",
+  "owner": "t8aJfQaBoLUvFREb8vPkwRZstJz8iHDDo35SuQ9qMFW"
+ },
+ {
+  "txHash": "2hyHYjLjkJVa9FGHioLpBKG1hu8ttjfYFi8eEf8ieQerj2cXMqcY7jebu4EPfHEsSFpbpfEBns45Sv5nbZmAph9i",
+  "action": "Increase",
+  "orderType": "Market",
+  "side": "short",
+  "positionName": "SOL-PERP",
+  "size": "1261.20",
+  "price": "170.78",
+  "collateralUsdDelta": "-20.00",
+  "pnl": null,
+  "fee": "1.01",
+  "borrowFee": "0.00",
+  "liquidationFee": "0.00",
+  "positionPubkey": "67nXNrBgQHFqUo9Lfis7LmnYwdK4Aheo1d7eRVFAcYGh",
+  "owner": "t8aJfQaBoLUvFREb8vPkwRZstJz8iHDDo35SuQ9qMFW"
+ }
+]

@@ -51,6 +51,9 @@ export function decodeEventData(bytes) {
   const out = { name };
   try {
     for (const [k, t] of fields) {
+      // Older program versions emitted shorter events (trailing fields were added later).
+      // Stop at the end of the data; missing trailing fields stay undefined (treated as 0).
+      if (o >= bytes.length) { out._truncated = true; break; }
       if (t === "pk") { out[k] = b58encode(bytes.subarray(o, o + 32)); o += 32; }
       else if (t === "u8") { out[k] = bytes[o]; o += 1; }
       else if (t === "bool") { out[k] = bytes[o] !== 0; o += 1; }
