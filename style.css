@@ -56,3 +56,5 @@ footer{color:var(--mute);font-size:.82rem;margin-top:36px;padding-bottom:40px;bo
 footer p{margin:10px 0}
 details summary{cursor:pointer}
 @media (max-width:600px){.card.big .v{font-size:1.5rem}th,td{padding:6px 8px}.hide-sm{display:none}}
+
+.note{background:#1d2433;border:1px solid var(--warn);color:var(--text);border-radius:10px;padding:10px 12px;margin:14px 0 0}

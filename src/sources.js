@@ -31,23 +31,38 @@ async function fetchJson(url, opts = {}, { retries = 4, signal } = {}) {
 }
 
 // ---------------- Jupiter perps-api ----------------
-// Full fill history for a wallet (newest first from the API). Pages of 1000.
+// Full fill history for a wallet (newest first from the API).
+// Jupiter caps each page at 100 rows (Dec 2026: "end - start <= 100"); we page until
+// `count` is reached, tolerate a smaller cap, and drop duplicate rows between pages.
 // knownSigs: optional Set of already-cached tx hashes -> stop early (incremental refresh).
-export async function fetchApiTrades(wallet, { onProgress, signal, knownSigs } = {}) {
-  const PAGE = 1000;
+export const API_PAGE = 100;
+export async function fetchApiTrades(wallet, { onProgress, signal, knownSigs, maxPages = 2000 } = {}) {
+  let page = API_PAGE;
   const out = [];
+  const seen = new Set();
   let count = Infinity;
-  for (let start = 0; start < count; start += PAGE) {
-    const d = await fetchJson(`${JUP_API}/trades?walletAddress=${wallet}&start=${start}&end=${start + PAGE}`, {}, { signal });
-    count = Number(d.count) || 0;
-    const rows = d.dataList || [];
+  let start = 0;
+  for (let pages = 0; start < count && pages < maxPages; pages++) {
+    let d;
+    try {
+      d = await fetchJson(`${JUP_API}/trades?walletAddress=${wallet}&start=${start}&end=${start + page}`, {}, { signal, retries: 4 });
+    } catch (e) {
+      if (/HTTP 400/.test(e.message) && page > 10) { page = Math.floor(page / 2); pages--; continue; }
+      throw e;
+    }
+    if (!Array.isArray(d?.dataList)) throw new Error("Unexpected response from Jupiter's perps API (no dataList)");
+    count = Number.isFinite(Number(d.count)) ? Number(d.count) : start + d.dataList.length;
     let hitKnown = false;
-    for (const r of rows) {
+    for (const r of d.dataList) {
+      const k = `${r.txHash}|${r.positionPubkey}|${r.action}|${r.size}`;
+      if (seen.has(k)) continue;
+      seen.add(k);
       if (knownSigs && knownSigs.has(r.txHash)) { hitKnown = true; continue; }
       out.push(normalizeApiTrade(r));
     }
-    onProgress?.({ done: Math.min(start + rows.length, count), total: count });
-    if (!rows.length || hitKnown) break;
+    start += d.dataList.length;
+    onProgress?.({ done: Math.min(start, count), total: count });
+    if (!d.dataList.length || hitKnown) break;
   }
   return { fills: out, count };
 }

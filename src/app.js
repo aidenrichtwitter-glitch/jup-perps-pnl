@@ -134,6 +134,8 @@ function render() {
 
   let h = "";
   if (errs.length) h += `<p class="warn">${errs.map(esc).join("<br>")}</p>`;
+  if (!selCount(all, from, to) && all.length) h += `<p class="note" id="emptyRange">No Jupiter perps trades in this range (${esc(rangeLabel())}). This wallet has ${all.length} fills in total${all.length ? `, the latest ${fmtTime(Math.max(...all.map((f) => f.time)))}` : ""}. Pick a wider range to see them.</p>`;
+  else if (!all.length) h += `<p class="note" id="emptyRange">No Jupiter perps trades found for ${multi ? "these wallets" : "this wallet"}.</p>`;
   h += `<h2>${esc(rangeLabel())}${multi ? ` · ${state.wallets.length} wallets combined` : ` · <a class="mono" href="${solscanAcct(state.wallets[0])}" target="_blank" rel="noopener">${short(state.wallets[0])}</a>`}</h2>`;
   h += `<div class="cards">
     <div class="card big"><div class="k">Realized PnL (after fees)</div><div class="v">${signed(t.realized)}</div></div>
@@ -205,6 +207,8 @@ function notScanned(r) {
   const b = rangeBounds(r);
   return scanned.some((f) => f != null && (b.from == null || b.from < f - 60));
 }
+
+function selCount(fills, from, to) { return fills.filter((f) => (from == null || f.time >= from) && (to == null || f.time < to)).length; }
 
 function hold(s) {
   if (s < 3600) return `${Math.max(1, Math.round(s / 60))}m`;
