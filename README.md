@@ -40,4 +40,12 @@ npm test               # decoder, PDA and PnL unit tests on recorded mainnet fix
 python3 -m http.server # then open http://localhost:8000
 ```
 
+## Related tools & docs
+
+- [OpenGrid](https://opengrid.us) — non-custodial automated grid trading; Solana is live via Jupiter.
+- [Free Solana Paper Leverage](https://opengrid.us/paper-leverage) — practice perps-style leverage on Solana devnet, reverse-engineered from Jupiter Perps.
+- [Jupiter Perps paper trading vs live perps](https://docs.opengrid.us/articles/103-jupiter-perps-paper-trading-vs-live-perps-guide.html)
+- [Perps liquidation calculator](https://docs.opengrid.us/tools/perps-liquidation-calculator.html)
+- [Grid and perps formula cheat sheet](https://docs.opengrid.us/tools/grid-and-perps-formula-cheat-sheet.html)
+
 Built by [OpenGrid](https://opengrid.us). MIT licensed.
