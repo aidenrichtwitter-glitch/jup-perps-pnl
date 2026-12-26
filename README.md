@@ -49,3 +49,10 @@ python3 -m http.server # then open http://localhost:8000
 - [Grid and perps formula cheat sheet](https://docs.opengrid.us/tools/grid-and-perps-formula-cheat-sheet.html)
 
 Built by [OpenGrid](https://opengrid.us). MIT licensed.
+
+
+## Related OpenGrid Open-Source Tools
+
+- [solana-paper-trading-mcp](https://github.com/aidenrichtwitter-glitch/solana-paper-trading-mcp) — free Solana paper trading for AI agents over MCP: paper grid bot + Jupiter Perps devnet paper leverage.
+- [solana-jupiter-grid-bot](https://github.com/aidenrichtwitter-glitch/solana-jupiter-grid-bot) — paper-by-default Solana Jupiter grid trading bot starter with an offline grid spacing, break-even and fee calculator.
+- [jupiter-perps-paper-trading](https://github.com/aidenrichtwitter-glitch/jupiter-perps-paper-trading) — Jupiter Perps devnet paper leverage toolkit with an offline liquidation, margin, borrow and PnL calculator.
